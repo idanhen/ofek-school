@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>תרגול איות מספרים באנגלית</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FFF6E9;
+    --plum:#2B2340;
+    --coral:#FF7A50;
+    --sun:#FFD166;
+    --mint:#33C58E;
+    --berry:#EF5B7A;
+    --sky:#5AB8D6;
+    --card:#FFFDF9;
+  }
+
+  *{box-sizing:border-box;}
+
+  body{
+    margin:0;
+    min-height:100vh;
+    background:var(--cream);
+    font-family:'Heebo', sans-serif;
+    color:var(--plum);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    position:relative;
+    overflow-x:hidden;
+  }
+
+  /* soft blob decorations */
+  .blob{
+    position:fixed;
+    border-radius:50%;
+    filter:blur(2px);
+    opacity:0.35;
+    z-index:0;
+  }
+  .blob1{width:220px;height:220px;background:var(--sun);top:-60px;right:-60px;}
+  .blob2{width:180px;height:180px;background:var(--sky);bottom:-50px;left:-50px;}
+  .blob3{width:120px;height:120px;background:var(--berry);bottom:40%;right:-40px;opacity:0.2;}
+
+  .stage{
+    position:relative;
+    z-index:1;
+    width:100%;
+    max-width:480px;
+  }
+
+  h1{
+    text-align:center;
+    font-size:1.4rem;
+    font-weight:800;
+    margin:0 0 6px;
+  }
+  .sub{
+    text-align:center;
+    font-size:0.95rem;
+    color:#6b6280;
+    margin:0 0 22px;
+  }
+
+  .progress{
+    display:flex;
+    justify-content:center;
+    gap:8px;
+    margin-bottom:22px;
+    flex-wrap:wrap;
+  }
+  .dot{
+    width:26px;height:26px;
+    border-radius:50%;
+    background:#EFE8DA;
+    display:flex;align-items:center;justify-content:center;
+    font-size:0.7rem;
+    font-weight:600;
+    color:#a89e8c;
+    transition:all .25s ease;
+  }
+  .dot.done{
+    background:var(--mint);
+    color:white;
+    transform:scale(1.05);
+  }
+  .dot.current{
+    background:var(--sun);
+    color:var(--plum);
+    box-shadow:0 0 0 3px rgba(255,209,102,0.4);
+  }
+
+  .card{
+    background:var(--card);
+    border-radius:28px;
+    padding:38px 28px 32px;
+    box-shadow:0 18px 40px rgba(43,35,64,0.08);
+    text-align:center;
+    position:relative;
+  }
+
+  .number-badge{
+    width:130px;height:130px;
+    margin:0 auto 22px;
+    border-radius:50%;
+    background:linear-gradient(155deg, var(--coral), var(--sun));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Fredoka', sans-serif;
+    font-size:4.2rem;
+    font-weight:700;
+    color:white;
+    box-shadow:0 10px 24px rgba(255,122,80,0.35);
+    transition:transform .2s ease;
+  }
+  .number-badge.pop{
+    animation:pop .35s ease;
+  }
+  @keyframes pop{
+    0%{transform:scale(1);}
+    40%{transform:scale(1.12);}
+    100%{transform:scale(1);}
+  }
+
+  .speak-btn{
+    background:none;
+    border:none;
+    cursor:pointer;
+    font-size:1.4rem;
+    margin-bottom:18px;
+    color:var(--sky);
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-family:'Heebo', sans-serif;
+    font-size:0.9rem;
+    font-weight:600;
+    padding:8px 14px;
+    border-radius:999px;
+    background:#EAF6FA;
+  }
+  .speak-btn:hover{background:#DCF0F6;}
+
+  form{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:14px;
+    margin-top:6px;
+  }
+
+  input[type="text"]{
+    width:100%;
+    max-width:280px;
+    direction:ltr;
+    text-align:center;
+    font-family:'Fredoka', sans-serif;
+    font-size:1.5rem;
+    font-weight:600;
+    padding:14px 16px;
+    border-radius:16px;
+    border:3px solid #EFE8DA;
+    outline:none;
+    color:var(--plum);
+    background:#FFFDF9;
+    transition:border-color .2s ease, box-shadow .2s ease;
+  }
+  input[type="text"]:focus{
+    border-color:var(--sky);
+  }
+  input.correct{
+    border-color:var(--mint);
+    background:#EFFBF5;
+  }
+  input.wrong{
+    border-color:var(--berry);
+    background:#FDEFF2;
+    animation:shake .35s ease;
+  }
+  @keyframes shake{
+    0%,100%{transform:translateX(0);}
+    25%{transform:translateX(-8px);}
+    75%{transform:translateX(8px);}
+  }
+
+  .btn-row{
+    display:flex;
+    gap:10px;
+  }
+
+  button.check{
+    font-family:'Heebo', sans-serif;
+    font-weight:600;
+    font-size:1rem;
+    padding:12px 26px;
+    border-radius:999px;
+    border:none;
+    background:var(--coral);
+    color:white;
+    cursor:pointer;
+    transition:transform .15s ease, background .2s ease;
+  }
+  button.check:hover{transform:translateY(-1px); background:#f0693e;}
+  button.check:active{transform:translateY(0);}
+
+  button.hint{
+    font-family:'Heebo', sans-serif;
+    font-weight:600;
+    font-size:0.9rem;
+    padding:12px 20px;
+    border-radius:999px;
+    border:2px solid #EFE8DA;
+    background:white;
+    color:#8a8096;
+    cursor:pointer;
+  }
+  button.hint:hover{border-color:var(--sun); color:var(--plum);}
+
+  .feedback{
+    min-height:26px;
+    font-weight:600;
+    font-size:0.95rem;
+  }
+  .feedback.good{color:var(--mint);}
+  .feedback.bad{color:var(--berry);}
+
+  .score-row{
+    text-align:center;
+    margin-top:18px;
+    font-size:0.85rem;
+    color:#8a8096;
+  }
+
+  .done-screen{
+    text-align:center;
+  }
+  .done-screen .big{
+    font-family:'Fredoka', sans-serif;
+    font-size:2.6rem;
+    margin-bottom:6px;
+  }
+  .done-screen p{
+    color:#6b6280;
+    margin-bottom:24px;
+  }
+  .again-btn{
+    font-family:'Heebo', sans-serif;
+    font-weight:600;
+    font-size:1rem;
+    padding:14px 30px;
+    border-radius:999px;
+    border:none;
+    background:var(--mint);
+    color:white;
+    cursor:pointer;
+  }
+  .again-btn:hover{background:#28ab78;}
+
+  .hidden{display:none;}
+</style>
+</head>
+<body>
+
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+
+<div class="stage">
+  <h1>תרגול כתיבת מספרים באנגלית</h1>
+  <p class="sub">מספר יופיע בעיגול — כתוב את המילה באנגלית ולחץ "בדוק"</p>
+
+  <div class="progress" id="progress"></div>
+
+  <div class="card" id="gameCard">
+    <div class="number-badge" id="numberBadge">1</div>
+    <button type="button" class="speak-btn" id="speakBtn">🔊 שמע את המספר</button>
+
+    <form id="answerForm">
+      <input type="text" id="answerInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="one" />
+      <div class="feedback" id="feedback"></div>
+      <div class="btn-row">
+        <button type="submit" class="check">בדוק</button>
+        <button type="button" class="hint" id="hintBtn">רמז</button>
+      </div>
+    </form>
+
+    <div class="score-row" id="scoreRow">ניקוד: 0</div>
+  </div>
+
+  <div class="card done-screen hidden" id="doneCard">
+    <div class="big">🎉 כל הכבוד!</div>
+    <p id="doneText"></p>
+    <button class="again-btn" id="againBtn">שחק שוב</button>
+  </div>
+</div>
+
+<script>
+  const words = {
+    1:'one', 2:'two', 3:'three', 4:'four', 5:'five', 6:'six',
+    7:'seven', 8:'eight', 9:'nine', 10:'ten', 11:'eleven', 12:'twelve'
+  };
+
+  let order = [];
+  let pointer = 0;
+  let score = 0;
+  let attemptsOnCurrent = 0;
+  let solved = new Set();
+
+  const numberBadge = document.getElementById('numberBadge');
+  const answerInput = document.getElementById('answerInput');
+  const feedback = document.getElementById('feedback');
+  const scoreRow = document.getElementById('scoreRow');
+  const progressEl = document.getElementById('progress');
+  const gameCard = document.getElementById('gameCard');
+  const doneCard = document.getElementById('doneCard');
+  const doneText = document.getElementById('doneText');
+  const form = document.getElementById('answerForm');
+  const hintBtn = document.getElementById('hintBtn');
+  const speakBtn = document.getElementById('speakBtn');
+  const againBtn = document.getElementById('againBtn');
+
+  function shuffle(arr){
+    for(let i = arr.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i+1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function buildProgress(){
+    progressEl.innerHTML = '';
+    for(let n = 1; n <= 12; n++){
+      const d = document.createElement('div');
+      d.className = 'dot';
+      d.id = 'dot-' + n;
+      d.textContent = n;
+      progressEl.appendChild(d);
+    }
+  }
+
+  function updateProgress(){
+    for(let n = 1; n <= 12; n++){
+      const d = document.getElementById('dot-' + n);
+      d.classList.remove('current','done');
+      if(solved.has(n)) d.classList.add('done');
+    }
+    if(pointer < order.length){
+      document.getElementById('dot-' + order[pointer]).classList.add('current');
+    }
+  }
+
+  function startGame(){
+    order = shuffle([1,2,3,4,5,6,7,8,9,10,11,12]);
+    pointer = 0;
+    score = 0;
+    solved = new Set();
+    doneCard.classList.add('hidden');
+    gameCard.classList.remove('hidden');
+    buildProgress();
+    showCurrent();
+  }
+
+  function showCurrent(){
+    attemptsOnCurrent = 0;
+    const n = order[pointer];
+    numberBadge.textContent = n;
+    numberBadge.classList.remove('pop');
+    void numberBadge.offsetWidth;
+    numberBadge.classList.add('pop');
+    answerInput.value = '';
+    answerInput.classList.remove('correct','wrong');
+    answerInput.placeholder = 'כתוב כאן...';
+    feedback.textContent = '';
+    feedback.className = 'feedback';
+    scoreRow.textContent = 'ניקוד: ' + score;
+    updateProgress();
+    answerInput.focus();
+  }
+
+  function speakCurrent(){
+    const n = order[pointer];
+    if('speechSynthesis' in window){
+      const utter = new SpeechSynthesisUtterance(words[n]);
+      utter.lang = 'en-US';
+      utter.rate = 0.85;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(utter);
+    }
+  }
+
+  function finishGame(){
+    gameCard.classList.add('hidden');
+    doneCard.classList.remove('hidden');
+    doneText.textContent = 'סיימת את כל 12 המספרים עם ניקוד ' + score + '!';
+  }
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    const n = order[pointer];
+    const guess = answerInput.value.trim().toLowerCase();
+    const correct = words[n];
+
+    if(guess === correct){
+      answerInput.classList.remove('wrong');
+      answerInput.classList.add('correct');
+      feedback.textContent = 'מעולה! 🎉';
+      feedback.className = 'feedback good';
+      if(!solved.has(n)){
+        solved.add(n);
+        score += attemptsOnCurrent === 0 ? 2 : 1;
+      }
+      updateProgress();
+      setTimeout(function(){
+        pointer++;
+        if(pointer >= order.length){
+          finishGame();
+        } else {
+          showCurrent();
+        }
+      }, 750);
+    } else {
+      attemptsOnCurrent++;
+      answerInput.classList.remove('correct');
+      answerInput.classList.add('wrong');
+      if(attemptsOnCurrent >= 2){
+        feedback.textContent = 'האיות הנכון: ' + correct;
+        feedback.className = 'feedback bad';
+      } else {
+        feedback.textContent = 'לא בדיוק, נסה שוב';
+        feedback.className = 'feedback bad';
+      }
+    }
+  });
+
+  hintBtn.addEventListener('click', function(){
+    const n = order[pointer];
+    const correct = words[n];
+    const shown = answerInput.value.length;
+    if(shown < correct.length){
+      answerInput.value = correct.slice(0, shown + 1);
+      answerInput.focus();
+      answerInput.setSelectionRange(answerInput.value.length, answerInput.value.length);
+    }
+  });
+
+  speakBtn.addEventListener('click', speakCurrent);
+  againBtn.addEventListener('click', startGame);
+
+  startGame();
+</script>
+
+</body>
+</html>
