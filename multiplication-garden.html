@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multiplication Garden</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌼</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-top:#DDF3FF;
+    --bg-bottom:#F3FBEF;
+    --card:#FFFFFF;
+    --ink:#1B3B5F;
+    --ink-soft:#5B7A99;
+    --sun:#FFC93C;
+    --grass:#3FA96A;
+    --grass-deep:#2E8654;
+    --coral:#FF6B6B;
+    --lilac:#8B7CE8;
+    --line:#E3EEF6;
+    --radius:22px;
+    --font-display:'Baloo 2', system-ui, sans-serif;
+    --font-body:'Nunito', system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:var(--font-body);
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 12% 8%, #fff9df 0%, transparent 40%),
+      radial-gradient(circle at 88% 92%, #eafff1 0%, transparent 45%),
+      linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:28px 16px;
+  }
+  .stage{
+    width:100%;
+    max-width:560px;
+  }
+  .card{
+    background:var(--card);
+    border-radius:var(--radius);
+    padding:32px 28px;
+    box-shadow:0 18px 40px -20px rgba(27,59,95,0.35);
+    position:relative;
+    overflow:hidden;
+  }
+  .card::before{
+    content:"";
+    position:absolute;
+    top:-40px; right:-40px;
+    width:140px; height:140px;
+    background:radial-gradient(circle, rgba(255,201,60,0.35), transparent 70%);
+    border-radius:50%;
+  }
+  h1,h2,h3{
+    font-family:var(--font-display);
+    margin:0;
+  }
+  .eyebrow-plant{
+    font-size:34px;
+    line-height:1;
+    margin-bottom:6px;
+  }
+  h1{
+    font-size:28px;
+    font-weight:800;
+    color:var(--ink);
+  }
+  .sub{
+    color:var(--ink-soft);
+    font-size:15px;
+    margin-top:6px;
+    line-height:1.5;
+  }
+  label{
+    display:block;
+    font-weight:700;
+    font-size:14px;
+    margin:20px 0 8px;
+    color:var(--ink);
+  }
+  input[type="text"]{
+    width:100%;
+    padding:14px 16px;
+    font-size:18px;
+    font-family:var(--font-body);
+    font-weight:700;
+    border:2px solid var(--line);
+    border-radius:14px;
+    outline:none;
+    color:var(--ink);
+    background:#FBFDFF;
+    transition:border-color .15s ease;
+  }
+  input[type="text"]:focus{
+    border-color:var(--lilac);
+  }
+  .table-grid{
+    display:grid;
+    grid-template-columns:repeat(6,1fr);
+    gap:8px;
+    margin-top:4px;
+  }
+  .table-chip{
+    padding:10px 0;
+    text-align:center;
+    border-radius:12px;
+    border:2px solid var(--line);
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:16px;
+    cursor:pointer;
+    user-select:none;
+    background:#FBFDFF;
+    color:var(--ink-soft);
+    transition:all .12s ease;
+  }
+  .table-chip.on{
+    background:var(--grass);
+    border-color:var(--grass-deep);
+    color:#fff;
+    transform:translateY(-1px);
+  }
+  .count-row{
+    display:flex;
+    gap:10px;
+    margin-top:4px;
+  }
+  .count-btn{
+    flex:1;
+    padding:12px 0;
+    text-align:center;
+    border-radius:12px;
+    border:2px solid var(--line);
+    font-family:var(--font-display);
+    font-weight:700;
+    cursor:pointer;
+    background:#FBFDFF;
+    color:var(--ink-soft);
+  }
+  .count-btn.on{
+    background:var(--sun);
+    border-color:#E0A800;
+    color:#4A3600;
+  }
+  .primary-btn{
+    margin-top:26px;
+    width:100%;
+    padding:16px;
+    border:none;
+    border-radius:16px;
+    background:var(--grass);
+    color:#fff;
+    font-family:var(--font-display);
+    font-size:18px;
+    font-weight:700;
+    cursor:pointer;
+    box-shadow:0 10px 20px -8px rgba(46,134,84,0.6);
+  }
+  .primary-btn:disabled{
+    background:#BBD3C4;
+    box-shadow:none;
+    cursor:not-allowed;
+  }
+  .ghost-btn{
+    margin-top:12px;
+    width:100%;
+    padding:13px;
+    border:2px solid var(--line);
+    border-radius:16px;
+    background:transparent;
+    color:var(--ink-soft);
+    font-family:var(--font-body);
+    font-weight:700;
+    font-size:15px;
+    cursor:pointer;
+  }
+  .hint{
+    font-size:13px;
+    color:var(--ink-soft);
+    margin-top:6px;
+  }
+  .name-error{
+    color:var(--coral);
+    font-size:13px;
+    font-weight:700;
+    margin-top:6px;
+    display:none;
+  }
+  .player-list{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin-top:4px;
+  }
+  .player-btn{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:15px 18px;
+    border-radius:16px;
+    border:2px solid var(--line);
+    background:#FBFDFF;
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:17px;
+    color:var(--ink);
+    cursor:pointer;
+    transition:border-color .12s ease, transform .12s ease;
+  }
+  .player-btn:hover{
+    border-color:var(--lilac);
+    transform:translateY(-1px);
+  }
+  .player-btn .arrow{
+    color:var(--ink-soft);
+    font-weight:400;
+  }
+  .add-player-btn{
+    margin-top:10px;
+    border-style:dashed;
+    color:var(--ink-soft);
+    justify-content:center;
+  }
+  .new-name-row{
+    display:flex;
+    gap:10px;
+    margin-top:12px;
+  }
+  .new-name-row input{
+    flex:1;
+    padding:14px 16px;
+    font-size:16px;
+    font-family:var(--font-body);
+    font-weight:700;
+    border:2px solid var(--line);
+    border-radius:14px;
+    outline:none;
+    color:var(--ink);
+    background:#FBFDFF;
+  }
+  .new-name-row input:focus{
+    border-color:var(--lilac);
+  }
+
+  /* Game screen */
+  .hud{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:18px;
+  }
+  .hud-item{
+    text-align:center;
+  }
+  .hud-num{
+    font-family:var(--font-display);
+    font-size:20px;
+    font-weight:700;
+  }
+  .hud-label{
+    font-size:11px;
+    text-transform:none;
+    color:var(--ink-soft);
+    font-weight:700;
+  }
+  .progress-track{
+    height:8px;
+    background:var(--line);
+    border-radius:6px;
+    overflow:hidden;
+    margin-bottom:26px;
+  }
+  .progress-fill{
+    height:100%;
+    background:linear-gradient(90deg, var(--grass), #6FCB92);
+    width:0%;
+    transition:width .3s ease;
+  }
+  .sentence{
+    text-align:center;
+    font-family:var(--font-display);
+    font-size:44px;
+    font-weight:800;
+    color:var(--ink);
+    letter-spacing:1px;
+  }
+  .array-wrap{
+    display:flex;
+    justify-content:center;
+    margin:18px 0 8px;
+    min-height:96px;
+  }
+  .array-grid{
+    display:grid;
+    gap:6px;
+  }
+  .bud{
+    width:16px;
+    height:16px;
+    border-radius:50%;
+    background:var(--lilac);
+    opacity:0;
+    transform:scale(.4);
+    animation:bloom .28s ease forwards;
+  }
+  @keyframes bloom{
+    to{opacity:1; transform:scale(1);}
+  }
+  .answer-row{
+    display:flex;
+    gap:10px;
+    margin-top:20px;
+  }
+  #answerInput{
+    flex:1;
+    text-align:center;
+    font-size:26px;
+    padding:14px;
+  }
+  .submit-btn{
+    padding:0 24px;
+    border:none;
+    border-radius:14px;
+    background:var(--lilac);
+    color:#fff;
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:16px;
+    cursor:pointer;
+  }
+  .feedback{
+    text-align:center;
+    margin-top:16px;
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:17px;
+    min-height:26px;
+  }
+  .feedback.correct{color:var(--grass-deep);}
+  .feedback.wrong{color:var(--coral);}
+
+  /* Results */
+  .result-hero{
+    text-align:center;
+    margin-bottom:6px;
+  }
+  .result-big{
+    font-family:var(--font-display);
+    font-size:52px;
+    font-weight:800;
+    color:var(--grass-deep);
+  }
+  .result-stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+    margin:22px 0 6px;
+  }
+  .stat-box{
+    background:#F5FAF7;
+    border-radius:14px;
+    padding:14px 8px;
+    text-align:center;
+  }
+  .stat-num{
+    font-family:var(--font-display);
+    font-size:22px;
+    font-weight:700;
+    color:var(--ink);
+  }
+  .stat-label{
+    font-size:11px;
+    color:var(--ink-soft);
+    font-weight:700;
+    margin-top:2px;
+  }
+
+  /* History */
+  .history-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:12px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .history-row:last-child{border-bottom:none;}
+  .history-name{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:15px;
+  }
+  .history-meta{
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-top:2px;
+  }
+  .history-score{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:17px;
+    color:var(--grass-deep);
+  }
+  .empty-note{
+    color:var(--ink-soft);
+    font-size:14px;
+    text-align:center;
+    padding:20px 0;
+  }
+  .screen{display:none;}
+  .screen.active{display:block;}
+  .top-link{
+    display:inline-block;
+    margin-bottom:14px;
+    color:var(--ink-soft);
+    font-weight:700;
+    font-size:13px;
+    text-decoration:none;
+    cursor:pointer;
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- START SCREEN -->
+  <section class="screen active" id="screen-start">
+    <div class="card">
+      <div class="eyebrow-plant">🌻</div>
+      <h1>Multiplication Garden</h1>
+      <p class="sub">Grow your times-table skills. Answer questions, watch the flower beds bloom, and see how you improve each time you play.</p>
+
+      <label>Who's playing?</label>
+      <div class="player-list" id="playerList">
+        <div class="empty-note" id="playerListLoading">Loading names…</div>
+      </div>
+      <div class="player-btn add-player-btn" id="addPlayerBtn">
+        <span>+ Add a new name</span>
+      </div>
+      <div class="new-name-row" id="newNameRow" style="display:none;">
+        <input type="text" id="newNameInput" placeholder="Type a new name" autocomplete="off">
+        <button class="submit-btn" id="confirmNewName">Add</button>
+      </div>
+      <div class="name-error" id="nameError">Please choose or type a name.</div>
+
+      <button class="ghost-btn" id="historyBtn">See past sessions</button>
+    </div>
+  </section>
+
+  <!-- READY SCREEN -->
+  <section class="screen" id="screen-ready">
+    <div class="card">
+      <span class="top-link" id="backFromReady">← Not you?</span>
+      <div class="eyebrow-plant">🌱</div>
+      <h1 id="readyGreeting">Hi there!</h1>
+      <p class="sub">Ready to grow your garden? You'll get 40 mixed questions from tables 1–12.</p>
+
+      <button class="primary-btn" id="startDefaultBtn">Start playing</button>
+      <button class="ghost-btn" id="advancedToggle">Advanced settings</button>
+
+      <div id="advancedPanel" style="display:none; margin-top:6px;">
+        <label>Which tables do you want to practice?</label>
+        <div class="table-grid" id="tableGrid"></div>
+        <p class="hint">Tap to turn tables on or off.</p>
+
+        <label>How many questions?</label>
+        <div class="count-row" id="countRow">
+          <div class="count-btn" data-count="10">10</div>
+          <div class="count-btn" data-count="20">20</div>
+          <div class="count-btn on" data-count="40">40</div>
+        </div>
+
+        <button class="primary-btn" id="startAdvancedBtn">Start with these settings</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME SCREEN -->
+  <section class="screen" id="screen-game">
+    <div class="card">
+      <div class="hud">
+        <div class="hud-item">
+          <div class="hud-num" id="hudQuestion">1/15</div>
+          <div class="hud-label">Question</div>
+        </div>
+        <div class="hud-item">
+          <div class="hud-num" id="hudStreak">0 🔥</div>
+          <div class="hud-label">Streak</div>
+        </div>
+        <div class="hud-item">
+
+          <div class="hud-num" id="hudScore">0</div>
+          <div class="hud-label">Correct</div>
+        </div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+      <div class="sentence" id="sentence">3 × 4 = ?</div>
+      <div class="array-wrap"><div class="array-grid" id="arrayGrid"></div></div>
+
+      <div class="answer-row">
+        <input type="text" inputmode="numeric" id="answerInput" placeholder="?" autocomplete="off">
+        <button class="submit-btn" id="submitBtn">Check</button>
+      </div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- RESULTS SCREEN -->
+  <section class="screen" id="screen-result">
+    <div class="card">
+      <div class="result-hero">
+        <div class="eyebrow-plant" id="resultEmoji">🌼</div>
+        <h1 id="resultTitle">Nicely grown!</h1>
+        <div class="result-big" id="resultScore">12/15</div>
+      </div>
+      <div class="result-stats">
+        <div class="stat-box">
+          <div class="stat-num" id="statAccuracy">80%</div>
+          <div class="stat-label">Accuracy</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statStreak">6</div>
+          <div class="stat-label">Best streak</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statTime">1:24</div>
+          <div class="stat-label">Time</div>
+        </div>
+      </div>
+      <p class="hint" id="saveStatus" style="text-align:center;">Saving your result…</p>
+      <button class="primary-btn" id="playAgainBtn">Play again</button>
+      <button class="ghost-btn" id="toHistoryBtn">See past sessions</button>
+    </div>
+  </section>
+
+  <!-- HISTORY SCREEN -->
+  <section class="screen" id="screen-history">
+    <div class="card">
+      <span class="top-link" id="backFromHistory">← Back</span>
+      <h1>Past sessions</h1>
+      <p class="sub">Every game you've played is saved right here on this device.</p>
+      <div id="historyList"></div>
+    </div>
+  </section>
+
+</div>
+
+<script type="module">
+  // ============================================================
+  // FIREBASE SETUP — replace this config with your own project's
+  // config from the Firebase console (Project settings > General
+  // > Your apps > SDK setup and configuration).
+  // ============================================================
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+  import {
+    getFirestore, collection, addDoc, getDocs, query, orderBy, serverTimestamp, doc, setDoc
+  } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+
+  var firebaseConfig = {
+    apiKey: "AIzaSyDIvZyVtxH1kBfuuJ0oanEpES4y1HnkC-M",
+    authDomain: "multiplication-table-77ead.firebaseapp.com",
+    projectId: "multiplication-table-77ead",
+    storageBucket: "multiplication-table-77ead.firebasestorage.app",
+    messagingSenderId: "920327790968",
+    appId: "1:920327790968:web:88790f69d9a2726b7ea88d"
+  };
+
+  var firebaseApp = initializeApp(firebaseConfig);
+  var db = getFirestore(firebaseApp);
+  var SESSIONS_COLLECTION = "sessions";
+  var PLAYERS_COLLECTION = "players";
+
+  function slugifyName(name){
+    return name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "player";
+  }
+
+  // Creates the player if new, or bumps their "last played" time if they already exist.
+  async function upsertPlayer(name){
+    try{
+      var id = slugifyName(name);
+      await setDoc(doc(db, PLAYERS_COLLECTION, id), {
+        name: name.trim(),
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      return true;
+    }catch(e){
+      console.error("Could not save player:", e);
+      return false;
+    }
+  }
+
+  // Returns an array of player names, most recently played first, or null on failure.
+  async function loadPlayers(){
+    try{
+      var q = query(collection(db, PLAYERS_COLLECTION), orderBy("updatedAt", "desc"));
+      var snap = await getDocs(q);
+      var out = [];
+      snap.forEach(function(doc){ out.push(doc.data().name); });
+      return out;
+    }catch(e){
+      console.error("Could not load players:", e);
+      return null;
+    }
+  }
+
+  // ---------- storage helpers (Firestore) ----------
+  // Returns an array of session objects, newest first, or null on failure.
+  async function loadSessions(){
+    try{
+      var q = query(collection(db, SESSIONS_COLLECTION), orderBy("date", "desc"));
+      var snap = await getDocs(q);
+      var out = [];
+      snap.forEach(function(doc){ out.push(doc.data()); });
+      return out;
+    }catch(e){
+      console.error("Could not load sessions:", e);
+      return null;
+    }
+  }
+  // Returns true on success, false on failure (e.g. offline).
+  async function saveSession(session){
+    try{
+      var payload = Object.assign({}, session, { createdAt: serverTimestamp() });
+      await addDoc(collection(db, SESSIONS_COLLECTION), payload);
+      return true;
+    }catch(e){
+      console.error("Could not save session:", e);
+      return false;
+    }
+  }
+
+  // ---------- screens ----------
+  var screens = {
+    start: document.getElementById("screen-start"),
+    ready: document.getElementById("screen-ready"),
+    game: document.getElementById("screen-game"),
+    result: document.getElementById("screen-result"),
+    history: document.getElementById("screen-history")
+  };
+  function showScreen(name){
+    Object.keys(screens).forEach(function(k){
+      screens[k].classList.toggle("active", k === name);
+    });
+  }
+
+  // ---------- name picker (screen-start) ----------
+  var playerList = document.getElementById("playerList");
+  var playerListLoading = document.getElementById("playerListLoading");
+  var addPlayerBtn = document.getElementById("addPlayerBtn");
+  var newNameRow = document.getElementById("newNameRow");
+  var newNameInput = document.getElementById("newNameInput");
+  var confirmNewName = document.getElementById("confirmNewName");
+  var nameError = document.getElementById("nameError");
+
+  var currentName = null;
+
+  function renderPlayerList(names){
+    playerList.innerHTML = "";
+    if(!names || names.length === 0){
+      var note = document.createElement("div");
+      note.className = "empty-note";
+      note.textContent = names === null
+        ? "Couldn't load names — check your internet connection."
+        : "No players yet — add a name below to get started.";
+      playerList.appendChild(note);
+      return;
+    }
+    names.forEach(function(name){
+      var btn = document.createElement("div");
+      btn.className = "player-btn";
+      btn.innerHTML = "<span>" + escapeHtml(name) + "</span><span class=\"arrow\">→</span>";
+      btn.addEventListener("click", function(){
+        nameError.style.display = "none";
+        goToReady(name);
+      });
+      playerList.appendChild(btn);
+    });
+  }
+
+  async function refreshPlayerList(){
+    var names = await loadPlayers();
+    renderPlayerList(names);
+  }
+  refreshPlayerList();
+
+  addPlayerBtn.addEventListener("click", function(){
+    newNameRow.style.display = newNameRow.style.display === "none" ? "flex" : "none";
+    if(newNameRow.style.display === "flex"){ newNameInput.focus(); }
+  });
+
+  function submitNewName(){
+    var name = newNameInput.value.trim();
+    if(!name){
+      nameError.textContent = "Please type a name first.";
+      nameError.style.display = "block";
+      newNameInput.focus();
+      return;
+    }
+    nameError.style.display = "none";
+    newNameInput.value = "";
+    newNameRow.style.display = "none";
+    upsertPlayer(name); // fire-and-forget; game start also upserts, so this isn't critical-path
+    goToReady(name);
+  }
+  confirmNewName.addEventListener("click", submitNewName);
+  newNameInput.addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ submitNewName(); }
+  });
+
+  document.getElementById("historyBtn").addEventListener("click", function(){
+    showScreen("history");
+    renderHistory("");
+  });
+
+  // ---------- ready screen ----------
+  var readyGreeting = document.getElementById("readyGreeting");
+  var tableGrid = document.getElementById("tableGrid");
+  var countRow = document.getElementById("countRow");
+  var advancedToggle = document.getElementById("advancedToggle");
+  var advancedPanel = document.getElementById("advancedPanel");
+  var DEFAULT_TABLES = [1,2,3,4,5,6,7,8,9,10,11,12];
+  var DEFAULT_COUNT = 40;
+
+  var selectedTables = {};
+  DEFAULT_TABLES.forEach(function(n){ selectedTables[n] = true; });
+  for(var t=1;t<=12;t++){
+    (function(n){
+      var chip = document.createElement("div");
+      chip.className = "table-chip" + (selectedTables[n] ? " on" : "");
+      chip.textContent = "×" + n;
+      chip.addEventListener("click", function(){
+        selectedTables[n] = !selectedTables[n];
+        chip.classList.toggle("on", !!selectedTables[n]);
+      });
+      tableGrid.appendChild(chip);
+    })(t);
+  }
+
+  var questionCount = DEFAULT_COUNT;
+  Array.prototype.forEach.call(countRow.children, function(btn){
+    btn.addEventListener("click", function(){
+      Array.prototype.forEach.call(countRow.children, function(b){ b.classList.remove("on"); });
+      btn.classList.add("on");
+      questionCount = parseInt(btn.getAttribute("data-count"), 10);
+    });
+  });
+
+  function goToReady(name){
+    currentName = name;
+    readyGreeting.textContent = "Hi " + name + "!";
+    advancedPanel.style.display = "none";
+    showScreen("ready");
+  }
+
+  document.getElementById("backFromReady").addEventListener("click", function(){
+    showScreen("start");
+    refreshPlayerList();
+  });
+
+  advancedToggle.addEventListener("click", function(){
+    advancedPanel.style.display = advancedPanel.style.display === "none" ? "block" : "none";
+  });
+
+  function beginGameWith(tables, count){
+    upsertPlayer(currentName); // bumps recency; fire-and-forget
+    startGame(currentName, tables, count);
+  }
+
+  document.getElementById("startDefaultBtn").addEventListener("click", function(){
+    beginGameWith(DEFAULT_TABLES, DEFAULT_COUNT);
+  });
+
+  document.getElementById("startAdvancedBtn").addEventListener("click", function(){
+    var tables = Object.keys(selectedTables).filter(function(k){ return selectedTables[k]; }).map(Number);
+    if(tables.length === 0){ tables = DEFAULT_TABLES; }
+    beginGameWith(tables, questionCount);
+  });
+
+  // ---------- game state ----------
+  var game = null;
+
+  function buildQuestions(tables, count){
+    var qs = [];
+    for(var i=0;i<count;i++){
+      var a = tables[Math.floor(Math.random()*tables.length)];
+      var b = Math.floor(Math.random()*11) + 2; // 2..12
+      qs.push({a:a, b:b});
+    }
+    return qs;
+  }
+
+  function startGame(name, tables, count){
+    game = {
+      name: name,
+      tables: tables,
+      questions: buildQuestions(tables, count),
+      index: 0,
+      correct: 0,
+      streak: 0,
+      bestStreak: 0,
+      startTime: Date.now()
+    };
+    showScreen("game");
+    renderQuestion();
+  }
+
+  var hudQuestion = document.getElementById("hudQuestion");
+  var hudStreak = document.getElementById("hudStreak");
+  var hudScore = document.getElementById("hudScore");
+  var progressFill = document.getElementById("progressFill");
+  var sentenceEl = document.getElementById("sentence");
+  var arrayGrid = document.getElementById("arrayGrid");
+  var answerInput = document.getElementById("answerInput");
+  var submitBtn = document.getElementById("submitBtn");
+  var feedback = document.getElementById("feedback");
+
+  function renderQuestion(){
+    var q = game.questions[game.index];
+    hudQuestion.textContent = (game.index+1) + "/" + game.questions.length;
+    hudStreak.textContent = game.streak + " 🔥";
+    hudScore.textContent = game.correct;
+    progressFill.style.width = Math.round((game.index/game.questions.length)*100) + "%";
+    sentenceEl.textContent = q.a + " × " + q.b + " = ?";
+
+    arrayGrid.innerHTML = "";
+    var cell = q.b > 8 ? 12 : 16;
+    arrayGrid.style.gridTemplateColumns = "repeat(" + q.b + ", " + cell + "px)";
+    var total = q.a * q.b;
+    for(var i=0;i<total;i++){
+      var bud = document.createElement("div");
+      bud.className = "bud";
+      bud.style.width = cell + "px";
+      bud.style.height = cell + "px";
+      bud.style.animationDelay = (i*6) + "ms";
+      bud.style.background = (i % q.b === 0) ? "var(--sun)" : "var(--lilac)";
+      arrayGrid.appendChild(bud);
+    }
+
+    feedback.textContent = "";
+    feedback.className = "feedback";
+    answerInput.value = "";
+    answerInput.focus();
+  }
+
+  var encouragements = ["Nice!", "You got it!", "Blooming great!", "Correct!", "Sharp!"];
+  var tryAgainWords = ["Almost — the answer was ", "Close! It was ", "Not quite — it's "];
+
+  function submitAnswer(){
+    if(!game) return;
+    var q = game.questions[game.index];
+    var val = parseInt(answerInput.value, 10);
+    var correctAns = q.a * q.b;
+    if(val === correctAns){
+      game.correct++;
+      game.streak++;
+      if(game.streak > game.bestStreak) game.bestStreak = game.streak;
+      feedback.textContent = encouragements[Math.floor(Math.random()*encouragements.length)];
+      feedback.className = "feedback correct";
+    } else {
+      game.streak = 0;
+      feedback.textContent = tryAgainWords[Math.floor(Math.random()*tryAgainWords.length)] + correctAns + ".";
+      feedback.className = "feedback wrong";
+    }
+    game.index++;
+    if(game.index >= game.questions.length){
+      setTimeout(finishGame, 550);
+    } else {
+      setTimeout(renderQuestion, 550);
+    }
+  }
+
+  submitBtn.addEventListener("click", submitAnswer);
+  answerInput.addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ submitAnswer(); }
+  });
+
+  // ---------- results ----------
+  async function finishGame(){
+    var durationSec = Math.round((Date.now() - game.startTime)/1000);
+    var accuracy = Math.round((game.correct / game.questions.length) * 100);
+    var session = {
+      name: game.name,
+      date: new Date().toISOString(),
+      tables: game.tables,
+      totalQuestions: game.questions.length,
+      correct: game.correct,
+      accuracy: accuracy,
+      bestStreak: game.bestStreak,
+      durationSeconds: durationSec
+    };
+
+    document.getElementById("resultScore").textContent = game.correct + "/" + game.questions.length;
+    document.getElementById("statAccuracy").textContent = accuracy + "%";
+    document.getElementById("statStreak").textContent = game.bestStreak;
+    var mins = Math.floor(durationSec/60), secs = durationSec%60;
+    document.getElementById("statTime").textContent = mins + ":" + (secs<10?"0":"") + secs;
+
+    var title, emoji;
+    if(accuracy >= 90){ title = "Amazing growing!"; emoji = "🌻"; }
+    else if(accuracy >= 70){ title = "Nicely grown!"; emoji = "🌼"; }
+    else if(accuracy >= 50){ title = "Good sprouting!"; emoji = "🌱"; }
+    else { title = "Keep watering — you'll grow!"; emoji = "🌦️"; }
+    document.getElementById("resultTitle").textContent = title;
+    document.getElementById("resultEmoji").textContent = emoji;
+
+    var saveStatus = document.getElementById("saveStatus");
+    saveStatus.textContent = "Saving your result…";
+    showScreen("result");
+
+    var ok = await saveSession(session);
+    saveStatus.textContent = ok ? "Saved ✓" : "Couldn't save — check your internet connection.";
+  }
+
+  document.getElementById("playAgainBtn").addEventListener("click", function(){
+    if(currentName){ goToReady(currentName); } else { showScreen("start"); }
+  });
+  document.getElementById("toHistoryBtn").addEventListener("click", function(){
+    showScreen("history");
+    renderHistory(game ? game.name : "");
+  });
+  document.getElementById("backFromHistory").addEventListener("click", function(){
+    showScreen(game ? "result" : "start");
+    if(!game){ showScreen("start"); }
+  });
+
+  // ---------- history ----------
+  async function renderHistory(filterName){
+    var list = document.getElementById("historyList");
+    list.innerHTML = '<div class="empty-note">Loading…</div>';
+
+    var all = await loadSessions();
+    if(all === null){
+      list.innerHTML = '<div class="empty-note">Couldn\'t load past sessions — check your internet connection.</div>';
+      return;
+    }
+    if(filterName){
+      all = all.filter(function(s){ return s.name.toLowerCase() === filterName.toLowerCase(); });
+    }
+    list.innerHTML = "";
+    if(all.length === 0){
+      var empty = document.createElement("div");
+      empty.className = "empty-note";
+      empty.textContent = filterName ? ("No sessions yet for " + filterName + ". Play one to start your garden!") : "No sessions saved yet.";
+      list.appendChild(empty);
+      return;
+    }
+    all.forEach(function(s){
+      var row = document.createElement("div");
+      row.className = "history-row";
+      var d = new Date(s.date);
+      var dateStr = d.toLocaleDateString(undefined, {month:"short", day:"numeric"}) + " · " + d.toLocaleTimeString(undefined, {hour:"numeric", minute:"2-digit"});
+      row.innerHTML =
+        '<div>' +
+          '<div class="history-name">' + escapeHtml(s.name) + '</div>' +
+          '<div class="history-meta">' + dateStr + ' · tables ' + s.tables.join(", ") + '</div>' +
+        '</div>' +
+        '<div class="history-score">' + s.correct + '/' + s.totalQuestions + '</div>';
+      list.appendChild(row);
+    });
+  }
+  function escapeHtml(str){
+    var div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+  }
+</script>
+</body>
+</html>
