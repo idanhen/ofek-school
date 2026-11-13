@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>לומדים 12 מילים באנגלית</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FFF6E9; --plum:#2B2340; --coral:#FF7A50; --sun:#FFD166;
+    --mint:#33C58E; --berry:#EF5B7A; --sky:#5AB8D6; --card:#FFFDF9;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; min-height:100vh; background:var(--cream);
+    font-family:'Heebo',sans-serif; color:var(--plum);
+    display:flex; align-items:center; justify-content:center;
+    padding:24px; position:relative; overflow-x:hidden;
+  }
+  .blob{position:fixed;border-radius:50%;opacity:.35;z-index:0;}
+  .blob1{width:220px;height:220px;background:var(--sun);top:-60px;right:-60px;}
+  .blob2{width:180px;height:180px;background:var(--sky);bottom:-50px;left:-50px;}
+  .blob3{width:120px;height:120px;background:var(--berry);bottom:40%;right:-40px;opacity:.2;}
+  .stage{position:relative;z-index:1;width:100%;max-width:480px;}
+  h1{text-align:center;font-size:1.4rem;font-weight:800;margin:0 0 6px;}
+  .sub{text-align:center;font-size:.95rem;color:#6b6280;margin:0 0 18px;}
+
+  .topbar{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:14px;font-weight:600;font-size:.95rem;
+  }
+  .pill{background:white;border-radius:999px;padding:6px 14px;box-shadow:0 4px 10px rgba(43,35,64,.06);}
+  .bar{height:10px;background:#EFE8DA;border-radius:999px;overflow:hidden;margin-bottom:20px;}
+  .bar > div{height:100%;width:0;background:linear-gradient(90deg,var(--sun),var(--mint));transition:width .35s ease;}
+
+  .card{
+    background:var(--card);border-radius:28px;padding:34px 26px 28px;
+    box-shadow:0 18px 40px rgba(43,35,64,.08);text-align:center;
+  }
+  .label{font-size:.9rem;color:#8a8096;margin-bottom:10px;}
+  .hebrew{
+    font-size:3.2rem;font-weight:800;line-height:1.1;
+    background:linear-gradient(155deg,var(--coral),#ff9d5c);
+    color:white;border-radius:24px;padding:26px 16px;margin-bottom:18px;
+    box-shadow:0 10px 24px rgba(255,122,80,.35);
+  }
+  .hebrew.pop{animation:pop .35s ease;}
+  @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
+
+  .letters{
+    direction:ltr;display:flex;justify-content:center;gap:8px;margin-bottom:12px;
+    font-family:'Fredoka',sans-serif;font-size:1.3rem;color:#b8afc6;min-height:34px;
+  }
+  .letters span{
+    width:30px;border-bottom:3px solid #E3DAC8;text-align:center;
+    color:var(--plum);font-weight:600;line-height:30px;
+  }
+
+  #form{display:flex;flex-direction:column;align-items:center;gap:12px;}
+  input[type=text]{
+    width:100%;max-width:280px;direction:ltr;text-align:center;
+    font-family:'Fredoka',sans-serif;font-size:1.6rem;font-weight:600;
+    padding:14px 16px;border-radius:16px;border:3px solid #EFE8DA;outline:none;
+    color:var(--plum);background:#FFFDF9;transition:border-color .2s;
+  }
+  input[type=text]:focus{border-color:var(--sky);}
+  input.correct{border-color:var(--mint);background:#EFFBF5;}
+  input.wrong{border-color:var(--berry);background:#FDEFF2;animation:shake .35s ease;}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+  .feedback{min-height:26px;font-weight:600;font-size:.95rem;}
+  .feedback.good{color:var(--mint);} .feedback.bad{color:var(--berry);}
+
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+  button{font-family:'Heebo',sans-serif;font-weight:600;cursor:pointer;border-radius:999px;}
+  .check{font-size:1rem;padding:12px 26px;border:none;background:var(--coral);color:white;}
+  .check:hover{background:#f0693e;}
+  .hint{font-size:.9rem;padding:12px 18px;border:2px solid #EFE8DA;background:white;color:#8a8096;}
+  .hint:hover{border-color:var(--sun);color:var(--plum);}
+  .speak{font-size:.9rem;padding:12px 18px;border:none;background:#EAF6FA;color:var(--sky);}
+  .speak:hover{background:#DCF0F6;}
+
+  .done{text-align:center;}
+  .done .big{font-size:2.4rem;margin-bottom:6px;font-weight:800;}
+  .done p{color:#6b6280;margin-bottom:22px;}
+  .again{font-size:1rem;padding:14px 30px;border:none;background:var(--mint);color:white;}
+  .again:hover{background:#28ab78;}
+  .hidden{display:none;}
+</style>
+</head>
+<body>
+<div class="blob blob1"></div><div class="blob blob2"></div><div class="blob blob3"></div>
+
+<div class="stage">
+  <h1>לומדים 12 מילים באנגלית 🚀</h1>
+  <p class="sub">רואים מילה בעברית — כותבים אותה באנגלית</p>
+
+  <div class="topbar">
+    <div class="pill">⭐ <span id="score">0</span></div>
+    <div class="pill">🔥 רצף: <span id="streak">0</span></div>
+    <div class="pill"><span id="done">0</span>/12</div>
+  </div>
+  <div class="bar"><div id="barFill"></div></div>
+
+  <div class="card" id="game">
+    <div class="label">איך אומרים באנגלית?</div>
+    <div class="hebrew" id="hebrew">מה</div>
+    <div class="letters" id="letters"></div>
+    <div id="form">
+      <input type="text" id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type here">
+      <div class="feedback" id="feedback"></div>
+      <div class="btn-row">
+        <button type="button" class="check" id="checkBtn">בדוק</button>
+        <button type="button" class="hint" id="hintBtn">רמז</button>
+        <button type="button" class="speak" id="speakBtn">🔊 שמע</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card done hidden" id="end">
+    <div class="big">🎉 כל הכבוד!</div>
+    <p id="endText"></p>
+    <button class="again" id="again">שחק שוב</button>
+  </div>
+</div>
+
+<script>
+  const WORDS = [
+    {en:'What',  he:'מה'},
+    {en:'When',  he:'מתי'},
+    {en:'Where', he:'איפה'},
+    {en:'Why',   he:'למה'},
+    {en:'Who',   he:'מי'},
+    {en:'I',     he:'אני'},
+    {en:'You',   he:'אתה / את'},
+    {en:'We',    he:'אנחנו'},
+    {en:'They',  he:'הם / הן'},
+    {en:'He',    he:'הוא'},
+    {en:'She',   he:'היא'},
+    {en:'It',    he:'זה'}
+  ];
+
+  const $ = id => document.getElementById(id);
+  let queue, mastered, score, streak, attempts, hintsUsed, current;
+
+  const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+
+  function start(){
+    queue = shuffle(WORDS.slice());
+    mastered = 0; score = 0; streak = 0;
+    $('end').classList.add('hidden');
+    $('game').classList.remove('hidden');
+    next();
+  }
+
+  function updateStats(){
+    $('score').textContent = score;
+    $('streak').textContent = streak;
+    $('done').textContent = mastered;
+    $('barFill').style.width = (mastered/12*100)+'%';
+  }
+
+  function drawLetters(typed){
+    const box = $('letters'); box.innerHTML='';
+    for(let i=0;i<current.en.length;i++){
+      const s = document.createElement('span');
+      s.textContent = typed && typed[i] ? typed[i] : '';
+      box.appendChild(s);
+    }
+  }
+
+  function next(){
+    if(queue.length === 0){ return finish(); }
+    current = queue[0];
+    attempts = 0; hintsUsed = 0;
+    const h = $('hebrew'); h.textContent = current.he;
+    h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop');
+    $('answer').value=''; $('answer').className='';
+    $('feedback').textContent=''; $('feedback').className='feedback';
+    drawLetters('');
+    updateStats();
+    $('answer').focus();
+  }
+
+  function finish(){
+    $('game').classList.add('hidden');
+    $('end').classList.remove('hidden');
+    $('endText').textContent = 'למדת את כל 12 המילים! ניקוד: ' + score + ' ⭐';
+    updateStats();
+  }
+
+  $('answer').addEventListener('input', e => drawLetters(e.target.value));
+
+  function checkAnswer(){
+    const guess = $('answer').value.trim().toLowerCase();
+    if(!guess){ $('feedback').textContent='כתוב את המילה קודם 🙂'; $('feedback').className='feedback bad'; return; }
+    if(guess === current.en.toLowerCase()){
+      $('answer').className='correct';
+      $('feedback').textContent='מעולה! 🎉'; $('feedback').className='feedback good';
+      streak++;
+      score += attempts===0 && hintsUsed===0 ? 2 : 1;
+      if(streak>=3) score += 1;
+      mastered++;
+      queue.shift();
+      updateStats();
+      setTimeout(next, 800);
+    } else {
+      attempts++; streak = 0; updateStats();
+      $('answer').className='wrong';
+      if(attempts>=2){
+        $('feedback').textContent='האיות הנכון: ' + current.en;
+        // move this word to the end so it comes back later
+        if(queue.length>1){ queue.push(queue.shift()); setTimeout(next,1800); }
+      } else {
+        $('feedback').textContent='לא בדיוק, נסה שוב'; 
+      }
+      $('feedback').className='feedback bad';
+    }
+  }
+  $('checkBtn').addEventListener('click', checkAnswer);
+  $('answer').addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); checkAnswer(); } });
+
+  $('hintBtn').addEventListener('click', () => {
+    const v = $('answer').value;
+    if(v.length < current.en.length){
+      $('answer').value = current.en.slice(0, v.length+1);
+      hintsUsed++; drawLetters($('answer').value);
+    }
+    $('answer').focus();
+  });
+
+  $('speakBtn').addEventListener('click', () => {
+    if('speechSynthesis' in window){
+      const u = new SpeechSynthesisUtterance(current.en);
+      u.lang='en-US'; u.rate=.85;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    }
+  });
+
+  $('again').addEventListener('click', start);
+  start();
+</script>
+</body>
+</html>
