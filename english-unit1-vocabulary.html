@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>אנגלית – יחידה 1 | משחק אוצר מילים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FBFBF4; --grid:#DFE8F3; --card:#FFFFFF; --line:#C8D5E8;
+  --ink:#1F3A8A; --ink-soft:#56679F; --text:#1B2547;
+  --pencil:#FFC83D; --pencil-edge:#E3A600; --on-pencil:#1B2547;
+  --green:#178A55; --green-bg:#DDF4E7; --red:#C9323D; --red-bg:#FBE3E5;
+  --sel:#E7EDFF;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#141A2C; --grid:#1D2540; --card:#1C2339; --line:#33416A;
+    --ink:#A9BDFF; --ink-soft:#8E9BC8; --text:#E8ECF8;
+    --pencil:#FFC83D; --pencil-edge:#FFC83D; --on-pencil:#1B2547;
+    --green:#5CD69A; --green-bg:#173A2A; --red:#FF8A91; --red-bg:#3E1B22;
+    --sel:#26325A;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:"Rubik", "Segoe UI", Arial, sans-serif;
+  color:var(--text);
+  background-color:var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:28px 28px;
+  min-height:100vh;
+  padding:env(safe-area-inset-top,0) 16px calc(32px + env(safe-area-inset-bottom,0));
+  line-height:1.5;
+}
+.wrap{max-width:720px;margin:0 auto}
+[lang="en"]{font-family:"Fredoka","Rubik",Arial,sans-serif}
+h1,h2,h3{font-family:"Fredoka","Rubik",Arial,sans-serif;color:var(--ink);margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--pencil-edge);outline-offset:3px}
+
+/* header */
+header{display:flex;align-items:center;gap:12px;padding:18px 0 10px}
+header h1{font-size:1.35rem;flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:700;color:var(--ink)}
+.icon-btn{background:var(--card);border:2px solid var(--line);border-radius:12px;width:42px;height:42px;font-size:1.15rem;display:grid;place-items:center}
+
+/* home */
+.hero{padding:26px 0 18px}
+.hero .big{font-family:"Fredoka",sans-serif;font-weight:700;color:var(--ink);font-size:clamp(2.4rem,9vw,3.8rem);line-height:1.05}
+.hero .big span{display:inline-block;background:var(--pencil);color:var(--on-pencil);padding:0 .25em;border-radius:6px;transform:rotate(-2deg)}
+.hero p{margin:10px 0 0;color:var(--ink-soft);font-size:1.05rem}
+.modes{display:grid;gap:14px;margin-top:18px}
+.mode{display:flex;gap:16px;align-items:center;text-align:right;background:var(--card);border:2px solid var(--line);border-bottom-width:5px;border-radius:18px;padding:18px}
+.mode:active{transform:translateY(2px);border-bottom-width:3px}
+.mode .emo{font-size:2rem;width:52px;height:52px;display:grid;place-items:center;background:var(--paper);border-radius:14px;flex:none}
+.mode b{display:block;font-family:"Fredoka","Rubik",sans-serif;font-size:1.2rem;color:var(--ink)}
+.mode small{color:var(--ink-soft);font-size:.95rem}
+.mode.secondary{border-style:dashed;border-bottom-width:2px}
+.settings{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin-top:14px}
+.settings h3{font-size:1rem;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{border:2px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 14px;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+
+/* quiz */
+.bar{height:10px;background:var(--card);border:2px solid var(--line);border-radius:99px;overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;background:var(--pencil);width:0;transition:width .3s}
+.meta{display:flex;justify-content:space-between;color:var(--ink-soft);font-size:.95rem}
+.qcard{position:relative;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:30px 20px 24px;margin:16px 0;text-align:center}
+.qcard::before{content:"";position:absolute;top:-12px;left:50%;width:90px;height:22px;transform:translateX(-50%) rotate(-3deg);background:var(--pencil);opacity:.75;border-radius:3px}
+.q-label{color:var(--ink-soft);font-size:.95rem}
+.q-word{font-family:"Fredoka",sans-serif;font-weight:700;font-size:clamp(2.2rem,10vw,3.4rem);color:var(--ink);margin:6px 0 4px;line-height:1.15}
+.q-sent{font-size:clamp(1.25rem,5vw,1.6rem);font-weight:500;margin:12px 0 4px;line-height:1.6}
+.blank{display:inline-block;min-width:3.5em;border-bottom:3px solid var(--ink);color:transparent}
+.blank.filled{color:var(--green);border-color:var(--green);min-width:0;padding:0 .15em}
+.q-he{margin-top:10px;color:var(--ink-soft);font-size:1.05rem}
+.speak{margin-top:8px;background:var(--paper);border:2px solid var(--line);border-radius:999px;padding:4px 14px;font-size:.95rem}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{position:relative;background:var(--card);border:2px solid var(--line);border-bottom-width:5px;border-radius:16px;padding:16px 12px;font-size:1.2rem;font-weight:500;min-height:64px}
+.opt .k{position:absolute;top:6px;inset-inline-start:10px;font-size:.75rem;color:var(--ink-soft);font-weight:400}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+.opt.wrong{background:var(--red-bg);border-color:var(--red);color:var(--red);animation:shake .35s}
+.opt.dim{opacity:.45}
+.feedback{min-height:1.6em;text-align:center;font-weight:700;margin:14px 0 6px;font-size:1.1rem}
+.feedback.good{color:var(--green)} .feedback.bad{color:var(--red)}
+.primary{display:block;width:100%;background:var(--pencil);color:var(--on-pencil);border:2px solid var(--pencil-edge);border-bottom-width:5px;border-radius:16px;padding:14px;font-family:"Fredoka","Rubik",sans-serif;font-weight:700;font-size:1.2rem}
+.ghost{display:block;width:100%;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;font-weight:500;margin-top:10px}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+@keyframes pop{0%{transform:scale(.96)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+
+/* matching */
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.match-col h3{font-size:1rem;margin-bottom:8px}
+.mitem{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:12px 14px;margin-bottom:10px;font-size:1.05rem;position:relative}
+.mitem.sel{background:var(--sel);border-color:var(--ink)}
+.mitem.wrong{background:var(--red-bg);border-color:var(--red);animation:shake .35s}
+.mitem.done{background:var(--green-bg);border-color:var(--green);cursor:default;animation:pop .3s}
+.mitem .badge{position:absolute;top:-9px;right:-9px;background:var(--green);color:var(--card);width:24px;height:24px;border-radius:50%;font-size:.8rem;display:grid;place-items:center;font-family:"Rubik",sans-serif}
+.mitem .tr{display:block;direction:rtl;text-align:right;font-family:"Rubik",sans-serif;font-size:.9rem;color:var(--ink-soft);margin-top:4px}
+.hint{color:var(--ink-soft);text-align:center;margin:10px 0 0}
+
+/* word list & summary */
+.list{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:6px 16px;margin-top:14px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:none}
+.row .en{flex:1;font-size:1.15rem;font-weight:600;color:var(--ink);text-align:left}
+.row .he{flex:1}
+.row button{background:none;border:none;font-size:1.1rem;padding:4px}
+.group-title{margin:20px 0 0;font-size:1.1rem}
+.summary{text-align:center;padding:24px 0 8px}
+.summary .score{font-family:"Fredoka",sans-serif;font-weight:700;font-size:3.4rem;color:var(--ink);line-height:1}
+.summary p{color:var(--ink-soft);margin:8px 0 0}
+
+@media (max-width:560px){
+  .match-grid{grid-template-columns:1fr}
+  .options{gap:10px}
+  .opt{font-size:1.1rem;padding:14px 8px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>אנגלית – יחידה 1</h1>
+    <span class="pill" title="כוכבים שאספת">⭐ <span id="stars">0</span></span>
+    <button class="icon-btn" id="soundBtn" aria-label="השמעה">🔊</button>
+    <button class="icon-btn" id="homeBtn" aria-label="לתפריט" hidden>🏠</button>
+  </header>
+
+  <!-- HOME -->
+  <section class="screen" id="home">
+    <div class="hero">
+      <div class="big">Unit <span>1</span></div>
+      <p>תרגול אוצר המילים לקראת המבחן באנגלית. בוחרים משחק ומתחילים.</p>
+    </div>
+    <div class="modes">
+      <button class="mode" data-mode="words"><span class="emo">📖</span><span><b>מילים: מאנגלית לעברית</b><small>רואים מילה באנגלית ובוחרים את הפירוש הנכון</small></span></button>
+      <button class="mode" data-mode="sentences"><span class="emo">✏️</span><span><b>השלמת משפטים</b><small>בוחרים מתוך 4 אפשרויות את המילה שחסרה</small></span></button>
+      <button class="mode" data-mode="match"><span class="emo">🔗</span><span><b>התאמת שאלות לתשובות</b><small>מחברים כל שאלה לתשובה המתאימה לה</small></span></button>
+      <button class="mode secondary" data-mode="list"><span class="emo">📋</span><span><b>כל המילים</b><small>רשימה לחזרה לפני המשחק, עם הקראה באנגלית</small></span></button>
+    </div>
+    <div class="settings">
+      <h3>אילו מילים לתרגל?</h3>
+      <div class="chips" id="catChips">
+        <button class="chip" data-cat="all" aria-pressed="true">הכול</button>
+        <button class="chip" data-cat="w" aria-pressed="false">מילים</button>
+        <button class="chip" data-cat="m" aria-pressed="false">חודשים</button>
+        <button class="chip" data-cat="n" aria-pressed="false">מספרים</button>
+      </div>
+      <h3>כמה שאלות בכל סבב?</h3>
+      <div class="chips" id="sizeChips">
+        <button class="chip" data-size="10" aria-pressed="true">10</button>
+        <button class="chip" data-size="20" aria-pressed="false">20</button>
+        <button class="chip" data-size="0" aria-pressed="false">הכול</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="screen" id="quiz" hidden>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="meta"><span id="qTitle"></span><span id="qCount"></span></div>
+    <div class="qcard" id="qCard"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+    <button class="primary" id="nextBtn" hidden>הבא</button>
+  </section>
+
+  <!-- MATCH -->
+  <section class="screen" id="match" hidden>
+    <h2>התאמת שאלות לתשובות</h2>
+    <p class="hint">לוחצים על שאלה ואז על התשובה שמתאימה לה</p>
+    <div class="match-grid">
+      <div class="match-col"><h3>שאלות</h3><div id="mQ"></div></div>
+      <div class="match-col"><h3>תשובות</h3><div id="mA"></div></div>
+    </div>
+    <div class="feedback" id="mFeedback" aria-live="polite"></div>
+    <button class="primary" id="mNext" hidden>לוח חדש</button>
+  </section>
+
+  <!-- SUMMARY -->
+  <section class="screen" id="summary" hidden>
+    <div class="summary">
+      <div id="sEmoji" style="font-size:3rem"></div>
+      <div class="score" id="sScore"></div>
+      <p id="sText"></p>
+    </div>
+    <div id="sMistakes"></div>
+    <button class="primary" id="retryMistakes" hidden style="margin-top:16px">לתרגל שוב את הטעויות</button>
+    <button class="ghost" id="newRound">סבב חדש</button>
+    <button class="ghost" id="toHome">לתפריט</button>
+  </section>
+
+  <!-- LIST -->
+  <section class="screen" id="list" hidden>
+    <h2>כל המילים של יחידה 1</h2>
+    <div id="listBody"></div>
+  </section>
+</div>
+
+<script>
+/* ---------- DATA ---------- */
+const WORDS = [
+  ["flower","פרח","w"],["a lot of","הרבה","w"],["age","גיל","w"],["also","גם","w"],["always","תמיד","w"],
+  ["at night","בלילה","w"],["give","לתת","w"],["beautiful","יפה","w"],["because","בגלל","w"],["begin","להתחיל","w"],
+  ["best","הכי טוב","w"],["better","יותר טוב","w"],["birthday","יום הולדת","w"],["break","לשבור","w"],["but","אבל","w"],
+  ["call","להתקשר","w"],["closed","סגור","w"],["cry","לבכות","w"],["for","עבור / ל...","w"],["different","שונה","w"],
+  ["hard","קשה","w"],["every","כל","w"],["fast","מהר / מהיר","w"],["find","למצוא","w"],["first","ראשון","w"],
+  ["help","לעזור","w"],["I'm sorry","אני מצטער/ת","w"],["idea","רעיון","w"],["if","אם","w"],["important","חשוב","w"],
+  ["into","לתוך, בתוך","w"],["kid","ילד/ה","w"],["learn","ללמוד","w"],["like","כמו","w"],["money","כסף","w"],
+  ["month","חודש","w"],["more","עוד, יותר","w"],["near","קרוב","w"],["next","הבא","w"],["nice","נחמד","w"],
+  ["now","עכשיו","w"],["old","זקן, ישן","w"],["other","אחר","w"],["people","אנשים","w"],["perhaps","אולי","w"],
+  ["put","לשים","w"],["road","כביש","w"],["sick","חולה","w"],["special","מיוחד","w"],["tell a story","לספר סיפור","w"],
+  ["the same","אותו הדבר","w"],["their","שלהם / שלהן","w"],["time","זמן, שעה, פעם","w"],["together","ביחד","w"],["too","גם","w"],
+  ["use","להשתמש","w"],["wait","לחכות","w"],["wash","לשטוף","w"],["with","עם","w"],["year","שנה","w"],
+  ["young","צעיר","w"],["blanket","שמיכה","w"],["brush","להבריש","w"],["chess","שחמט","w"],["choose","לבחור","w"],
+  ["hobby","תחביב","w"],["information","מידע","w"],["look for","לחפש","w"],["pool","בריכה","w"],["take care of","לטפל ב...","w"],
+  ["team","קבוצה","w"],["toy","צעצוע","w"],["win","לנצח","w"],
+  ["January","ינואר","m"],["February","פברואר","m"],["March","מרץ","m"],["April","אפריל","m"],["May","מאי","m"],["June","יוני","m"],
+  ["July","יולי","m"],["August","אוגוסט","m"],["September","ספטמבר","m"],["October","אוקטובר","m"],["November","נובמבר","m"],["December","דצמבר","m"],
+  ["thirteen","13","n"],["fourteen","14","n"],["fifteen","15","n"],["sixteen","16","n"],["seventeen","17","n"],["eighteen","18","n"],["nineteen","19","n"],
+  ["twenty","20","n"],["thirty","30","n"],["forty","40","n"],["fifty","50","n"],["sixty","60","n"],["seventy","70","n"],["eighty","80","n"],["ninety","90","n"],["a hundred","100","n"]
+].map(([en,he,cat])=>({en,he,cat}));
+
+// [sentence, answer, "distractor|distractor|distractor", Hebrew translation]
+const SENTENCES = [
+  ["Today is my ___. I am eleven years old!","birthday","blanket|hobby|road","היום יום ההולדת שלי. אני בן 11!"],
+  ["I can't open the door. It is ___.","closed","special|young|fast","אני לא יכול לפתוח את הדלת. היא סגורה."],
+  ["My grandma is not young. She is ___.","old","closed|into|every","סבתא שלי לא צעירה. היא זקנה."],
+  ["The baby is hungry, so he starts to ___.","cry","win|wash|choose","התינוק רעב, אז הוא מתחיל לבכות."],
+  ["I ___ my teeth every morning.","brush","call|wait|find","אני מבריש שיניים כל בוקר."],
+  ["We swim in the ___ in the summer.","pool","road|team|blanket","אנחנו שוחים בבריכה בקיץ."],
+  ["It's cold at night. I need a warm ___.","blanket","toy|idea|money","קר בלילה. אני צריך שמיכה חמה."],
+  ["My favorite ___ is playing chess.","hobby","month|road|people","התחביב האהוב עליי הוא לשחק שחמט."],
+  ["I can't find my ball. Can you ___ me?","help","cry|break|begin","אני לא מוצא את הכדור שלי. אתה יכול לעזור לי?"],
+  ["Please ___ for me here. I'll be back in five minutes.","wait","win|begin|put","בבקשה חכה לי כאן. אחזור בעוד חמש דקות."],
+  ["___ comes after January.","February","December|October|July","פברואר בא אחרי ינואר."],
+  ["January is the ___ month of the year.","first","closed|young|sick","ינואר הוא החודש הראשון בשנה."],
+  ["December is the last ___ of the year.","month","hobby|road|idea","דצמבר הוא החודש האחרון בשנה."],
+  ["There are twelve months in a ___.","year","month|kid|pool","יש שנים עשר חודשים בשנה."],
+  ["We play football on the same ___.","team","blanket|money|road","אנחנו משחקים כדורגל באותה קבוצה."],
+  ["Don't play on the ___! Cars drive there.","road","pool|blanket|toy","אל תשחק על הכביש! מכוניות נוסעות שם."],
+  ["I don't feel well. I am ___ today.","sick","closed|fast|special","אני לא מרגיש טוב. אני חולה היום."],
+  ["A cheetah can run very ___.","fast","closed|eighty|into","ברדלס יכול לרוץ מהר מאוד."],
+  ["Messi is the ___ football player in the world.","best","better|closed|every","מסי הוא שחקן הכדורגל הכי טוב בעולם."],
+  ["My new bike is ___ than my old bike.","better","best|every|into","האופניים החדשים שלי טובים יותר מהישנים."],
+  ["I put my toys ___ the box.","into","because|but|if","אני שם את הצעצועים שלי לתוך הקופסה."],
+  ["I go to the park ___ my dog.","with","because|if|but","אני הולך לפארק עם הכלב שלי."],
+  ["I like apples, ___ I don't like bananas.","but","because|if|with","אני אוהב תפוחים, אבל אני לא אוהב בננות."],
+  ["I'm wearing a coat ___ it's cold outside.","because","but|with|into","אני לובש מעיל כי קר בחוץ."],
+  ["___ it rains, we will stay at home.","If","But|With|Into","אם יירד גשם, נישאר בבית."],
+  ["I'm ___. I broke your toy.","sorry","closed|young|fast","אני מצטער. שברתי את הצעצוע שלך."],
+  ["My little sister is only three. She is very ___.","young","old|eighty|closed","אחותי הקטנה רק בת שלוש. היא צעירה מאוד."],
+  ["I want a new toy, but I don't have ___.","money","people|blanket|chess","אני רוצה צעצוע חדש, אבל אין לי כסף."],
+  ["There are many ___ in the park today.","people","money|information|blanket","יש הרבה אנשים בפארק היום."],
+  ["I use the internet to find ___ for my project.","information","blanket|pool|road","אני משתמש באינטרנט כדי למצוא מידע לפרויקט שלי."],
+  ["My brother and I are not the same. We are very ___.","different","closed|fast|sick","אחי ואני לא אותו הדבר. אנחנו שונים מאוד."],
+  ["I have a great ___! Let's make a cake for Mom.","idea","blanket|road|team","יש לי רעיון מעולה! בוא נכין עוגה לאמא."],
+  ["My birthday is a ___ day for me.","special","closed|into|eighty","יום ההולדת שלי הוא יום מיוחד בשבילי."],
+  ["This test is very ___. I need to learn a lot.","hard","young|sick|eighty","המבחן הזה קשה מאוד. אני צריך ללמוד הרבה."],
+  ["I ___ the dishes after dinner.","wash","cry|win|begin","אני שוטף את הכלים אחרי ארוחת הערב."],
+  ["Please ___ me on the phone tonight.","call","wash|brush|break","בבקשה תתקשר אליי בטלפון הערב."],
+  ["Dad, can you ___ me a story before bed?","tell","wash|win|break","אבא, אתה יכול לספר לי סיפור לפני השינה?"],
+  ["School ___ at eight o'clock.","begins","cries|washes|wins","בית הספר מתחיל בשמונה."],
+  ["We need to ___ care of our new puppy.","take","win|cry|break","אנחנו צריכים לטפל בגור החדש שלנו."],
+  ["You can ___ one ice cream. Which one do you want?","choose","cry|wash|break","אתה יכול לבחור גלידה אחת. איזו אתה רוצה?"],
+  ["Be careful! Don't ___ the glass.","break","win|choose|learn","זהירות! אל תשבור את הכוס."],
+  ["I'm ___ for my keys. I can't find them.","looking","brushing|winning|breaking","אני מחפש את המפתחות שלי. אני לא מוצא אותם."],
+  ["Our team played well and we ___ the game!","won","cried|washed|closed","הקבוצה שלנו שיחקה טוב וניצחנו במשחק!"],
+  ["I ___ English at school.","learn","wash|break|cry","אני לומד אנגלית בבית הספר."],
+  ["Can I ___ your pencil, please?","use","cry|begin|near","אפשר להשתמש בעיפרון שלך, בבקשה?"],
+  ["The school is ___ my house. I walk there in two minutes.","near","because|but|if","בית הספר קרוב לבית שלי. אני הולך לשם בשתי דקות."],
+  ["I ___ eat breakfast. I never forget!","always","but|if|because","אני תמיד אוכל ארוחת בוקר. אני אף פעם לא שוכח!"],
+  ["___ it will rain tomorrow. I'm not sure.","Perhaps","Always|Because|With","אולי יירד גשם מחר. אני לא בטוח."],
+  ["I like pizza. My sister likes pizza ___.","too","but|if|with","אני אוהב פיצה. גם אחותי אוהבת פיצה."],
+  ["I like chess. I ___ like football.","also","but|if|because","אני אוהב שחמט. אני גם אוהב כדורגל."],
+  ["I see the moon and the stars ___.","at night","into|because|but","אני רואה את הירח והכוכבים בלילה."],
+  ["The summer vacation begins in ___.","July","December|January|February","החופש הגדול מתחיל ביולי."],
+  ["Let's play ___! It's more fun with friends.","together","closed|perhaps|into","בוא נשחק ביחד! יותר כיף עם חברים."],
+  ["I go to school ___ day from Sunday to Thursday.","every","old|closed|into","אני הולך לבית הספר כל יום מראשון עד חמישי."],
+  ["Ten and ten is ___.","twenty","thirteen|thirty|twelve","עשר ועוד עשר זה עשרים."],
+  ["My grandpa is 80. He is ___ years old.","eighty","eighteen|eight|forty","סבא שלי בן 80. הוא בן שמונים."],
+  ["There are ___ days in September.","thirty","thirteen|three|forty","יש שלושים ימים בספטמבר."],
+  ["Fifty and fifty is ___.","a hundred","sixty|fifteen|ninety","חמישים ועוד חמישים זה מאה."],
+  ["My cousin is 15. He is ___ years old.","fifteen","fifty|five|sixteen","בן הדוד שלי בן 15. הוא בן חמש עשרה."],
+  ["There are ___ minutes in an hour.","sixty","sixteen|six|seventy","יש שישים דקות בשעה."],
+  ["Come here ___! Dinner is ready.","now","old|but|if","בוא לכאן עכשיו! ארוחת הערב מוכנה."],
+  ["Dan and Maya love ___ dog.","their","because|into|but","דן ומאיה אוהבים את הכלב שלהם."],
+  ["My birthday is ___ month. It's coming soon!","next","old|sick|closed","יום ההולדת שלי בחודש הבא. הוא מגיע בקרוב!"],
+  ["Please ___ your shoes under the bed.","put","cry|win|begin","בבקשה שים את הנעליים שלך מתחת למיטה."],
+  ["This game is boring. Let's play the ___ game.","other","closed|sick|eighty","המשחק הזה משעמם. בוא נשחק במשחק האחר."],
+  ["My friend and I have ___ bag. They look exactly alike!","the same","different|into|because","לי ולחבר שלי יש אותו תיק. הם נראים בדיוק אותו הדבר!"],
+  ["I gave Mom a ___ for her birthday.","flower","road|pool|team","נתתי לאמא פרח ליום ההולדת שלה."],
+  ["Look at the sunset. It's so ___!","beautiful","closed|sick|eighty","תסתכל על השקיעה. היא כל כך יפה!"],
+  ["Can you ___ me the ball, please?","give","cry|wait|begin","אתה יכול לתת לי את הכדור, בבקשה?"],
+  ["He is a happy ___. He is only eight.","kid","year|road|money","הוא ילד שמח. הוא רק בן שמונה."],
+  ["Sleep is very ___ for your body.","important","closed|eighty|into","שינה חשובה מאוד לגוף שלך."],
+  ["My teacher is very ___. She always smiles.","nice","closed|eighty|into","המורה שלי נחמדה מאוד. היא תמיד מחייכת."],
+  ["I can't ___ my shoes. Where are they?","find","cry|win|begin","אני לא מוצא את הנעליים שלי. איפה הן?"],
+  ["What ___ is it? It's five o'clock.","time","year|idea|money","מה השעה? השעה חמש."],
+  ["Can I have ___ cake, please? It's yummy!","more","every|old|closed","אפשר עוד עוגה, בבקשה? היא טעימה!"],
+  ["What is your ___? I am ten years old.","age","idea|hobby|money","מה הגיל שלך? אני בן עשר."],
+  ["I have ___ toys in my room.","a lot of","into|because|but","יש לי הרבה צעצועים בחדר."],
+  ["We play ___ on a black and white board.","chess","pool|blanket|money","אנחנו משחקים שחמט על לוח שחור-לבן."],
+  ["The baby plays with his ___.","toy","road|age|year","התינוק משחק עם הצעצוע שלו."],
+  ["This present is ___ you!","for","but|if|because","המתנה הזאת בשבילך!"],
+  ["He runs ___ a cheetah!","like","because|but|if","הוא רץ כמו ברדלס!"],
+  ["Our class trip is in ___, the month after March.","April","August|October|June","הטיול השנתי שלנו באפריל, החודש שאחרי מרץ."],
+  ["The new school year begins in ___.","September","November|May|January","שנת הלימודים החדשה מתחילה בספטמבר."]
+].map(([s,a,d,he])=>({kind:"sent",s,a,d:d.split("|"),he}));
+
+// [question, answer, Hebrew translation of the question]
+const QA = [
+  ["How old are you?","I'm eleven years old.","בן כמה אתה?"],
+  ["When is your birthday?","My birthday is in April.","מתי יום ההולדת שלך?"],
+  ["What is your hobby?","I like to play chess.","מה התחביב שלך?"],
+  ["Why are you crying?","Because I broke my toy.","למה אתה בוכה?"],
+  ["Can you help me with my homework?","Yes, of course I can help you.","אתה יכול לעזור לי בשיעורי הבית?"],
+  ["Where is the pool?","It's near the school.","איפה הבריכה?"],
+  ["Is the shop open now?","No, it's closed.","החנות פתוחה עכשיו?"],
+  ["What are you looking for?","I'm looking for my blanket.","מה אתה מחפש?"],
+  ["What is the first month of the year?","January.","מהו החודש הראשון בשנה?"],
+  ["What is the last month of the year?","December.","מהו החודש האחרון בשנה?"],
+  ["How old is your grandpa?","He is eighty years old.","בן כמה סבא שלך?"],
+  ["What do you do every morning?","I wash my face and brush my teeth.","מה אתה עושה כל בוקר?"],
+  ["Did your team win the game?","Yes, we won!","הקבוצה שלך ניצחה במשחק?"],
+  ["Do you want to play together?","Sure, let's play!","אתה רוצה לשחק ביחד?"],
+  ["Who takes care of your dog?","My mom takes care of him.","מי מטפל בכלב שלך?"],
+  ["Is English hard for you?","No, it's easy and fun.","אנגלית קשה לך?"],
+  ["When does school begin?","School begins in September.","מתי מתחילה שנת הלימודים?"],
+  ["Are you sick today?","Yes, I'm sick. I'm staying in bed.","אתה חולה היום?"],
+  ["What time do you go to sleep?","At nine o'clock at night.","באיזו שעה אתה הולך לישון?"],
+  ["How many months are in a year?","There are twelve months.","כמה חודשים יש בשנה?"],
+  ["Who is your best friend?","My best friend is Noam.","מי החבר הכי טוב שלך?"],
+  ["Do you have a good idea?","Yes! Let's make a cake.","יש לך רעיון טוב?"],
+  ["What do you want for your birthday?","I want a new toy.","מה אתה רוצה ליום ההולדת שלך?"],
+  ["Do you and your sister look the same?","No, we look very different.","אתה ואחותך נראים אותו הדבר?"],
+  ["Can you tell me a story?","Yes, I will tell you a story before bed.","אתה יכול לספר לי סיפור?"]
+].map(([q,a,he])=>({q,a,he}));
+
+/* ---------- HELPERS ---------- */
+const $ = s => document.querySelector(s);
+const shuffle = arr => { const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const esc = s => s.replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const PRAISE = ["כל הכבוד!","מצוין!","יפה מאוד!","בדיוק!","אלוף!","נכון!"];
+const pick = a => a[Math.floor(Math.random()*a.length)];
+
+function store(key, val){ try{ if(val===undefined) return localStorage.getItem(key); localStorage.setItem(key,val); }catch(e){ return null; } }
+let stars = parseInt(store("eng-u1-stars")) || 0;
+let sound = store("eng-u1-sound") !== "off";
+$("#stars").textContent = stars;
+function addStar(){ stars++; store("eng-u1-stars", stars); $("#stars").textContent = stars; }
+
+function updateSoundBtn(){ $("#soundBtn").textContent = sound ? "🔊" : "🔇"; $("#soundBtn").setAttribute("aria-label", sound ? "כיבוי השמעה" : "הפעלת השמעה"); }
+updateSoundBtn();
+$("#soundBtn").onclick = () => { sound = !sound; store("eng-u1-sound", sound ? "on" : "off"); updateSoundBtn(); if(!sound) try{speechSynthesis.cancel()}catch(e){} };
+function speak(text, force){
+  if(!sound && !force) return;
+  try{
+    if(!("speechSynthesis" in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US"; u.rate = 0.85;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+function show(id){
+  document.querySelectorAll(".screen").forEach(s => s.hidden = s.id !== id);
+  $("#homeBtn").hidden = id === "home";
+  window.scrollTo(0,0);
+}
+$("#homeBtn").onclick = () => show("home");
+$("#toHome").onclick = () => show("home");
+
+/* ---------- SETTINGS ---------- */
+let cat = "all", size = 10;
+function chipGroup(sel, attr, set){
+  document.querySelectorAll(sel+" .chip").forEach(ch => ch.onclick = () => {
+    document.querySelectorAll(sel+" .chip").forEach(c => c.setAttribute("aria-pressed", c===ch));
+    set(ch.dataset[attr]);
+  });
+}
+chipGroup("#catChips","cat", v => cat = v);
+chipGroup("#sizeChips","size", v => size = parseInt(v));
+
+document.querySelectorAll(".mode").forEach(b => b.onclick = () => {
+  const m = b.dataset.mode;
+  if(m==="words") startWords();
+  else if(m==="sentences") startSentences();
+  else if(m==="match") startMatch();
+  else showList();
+});
+
+/* ---------- QUIZ ENGINE (words + sentences) ---------- */
+let G = null;
+function roundOf(items){ return size ? shuffle(items).slice(0,size) : shuffle(items); }
+function startWords(){
+  const pool = WORDS.filter(w => cat==="all" || w.cat===cat).map(w => ({kind:"word", ...w}));
+  startQuiz("words", roundOf(pool));
+}
+function startSentences(){ startQuiz("sentences", roundOf(SENTENCES)); }
+
+function startQuiz(mode, items){
+  G = { mode, queue:[...items], total:items.length, i:0, firstTry:0, answered:false, mistakes:[], requeued:new Set() };
+  $("#qTitle").textContent = mode==="words" ? "מילים: מאנגלית לעברית" : "השלמת משפטים";
+  show("quiz");
+  renderQ();
+}
+
+function wordOptions(it){
+  const seen = new Set([it.he]); const picks = [];
+  for(const w of shuffle(WORDS.filter(w => w.cat===it.cat))){
+    if(!seen.has(w.he)){ picks.push(w); seen.add(w.he); }
+    if(picks.length===3) break;
+  }
+  return shuffle([it, ...picks]).map(w => ({text:w.he, ok:w.he===it.he, en:false}));
+}
+
+function renderQ(){
+  const it = G.queue[G.i];
+  G.answered = false;
+  $("#barFill").style.width = (G.i / G.queue.length * 100) + "%";
+  $("#qCount").textContent = (G.i+1) + " / " + G.queue.length;
+  $("#feedback").textContent = ""; $("#feedback").className = "feedback";
+  $("#nextBtn").hidden = true;
+  const card = $("#qCard");
+  let opts;
+  if(it.kind==="word"){
+    card.innerHTML = `<div class="q-label">מה הפירוש בעברית?</div>
+      <div class="q-word" dir="ltr" lang="en">${esc(it.en)}</div>
+      <button class="speak" id="sayBtn">🔊 להקשיב</button>`;
+    $("#sayBtn").onclick = () => speak(it.en, true);
+    opts = wordOptions(it);
+    speak(it.en);
+  } else {
+    card.innerHTML = `<div class="q-label">איזו מילה חסרה במשפט?</div>
+      <div class="q-sent" dir="ltr" lang="en">${esc(it.s).replace("___", '<span class="blank" id="blank">____</span>')}</div>
+      <div class="q-he" id="qHe" hidden>${esc(it.he)}</div>`;
+    opts = shuffle([it.a, ...it.d]).map(t => ({text:t, ok:t===it.a, en:true}));
+  }
+  const box = $("#options"); box.innerHTML = "";
+  opts.forEach((o, n) => {
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.innerHTML = `<span class="k">${n+1}</span>${esc(o.text)}`;
+    if(o.en){ b.lang = "en"; b.dir = "ltr"; }
+    b.onclick = () => answer(b, o, it);
+    b._ok = o.ok;
+    box.appendChild(b);
+  });
+}
+
+function answer(btn, o, it){
+  if(G.answered) return;
+  G.answered = true;
+  document.querySelectorAll("#options .opt").forEach(b => {
+    b.disabled = true;
+    if(b._ok) b.classList.add("right");
+    else if(b!==btn) b.classList.add("dim");
+  });
+  const fb = $("#feedback");
+  const correctText = it.kind==="word" ? it.he : it.a;
+  if(o.ok){
+    if(!G.requeued.has(it)) G.firstTry++;
+    addStar();
+    fb.textContent = "⭐ " + pick(PRAISE); fb.className = "feedback good";
+  } else {
+    btn.classList.add("wrong");
+    if(!G.mistakes.includes(it)) G.mistakes.push(it);
+    let msg = "לא נורא! התשובה הנכונה: " + correctText;
+    if(!G.requeued.has(it)){ G.queue.push(it); G.requeued.add(it); msg += ". השאלה תחזור שוב בהמשך."; }
+    fb.textContent = msg; fb.className = "feedback bad";
+  }
+  if(it.kind==="sent"){
+    const bl = $("#blank"); bl.textContent = it.a; bl.classList.add("filled");
+    $("#qHe").hidden = false;
+    speak(it.s.replace("___", it.a));
+  }
+  const nb = $("#nextBtn");
+  nb.textContent = G.i+1 < G.queue.length ? "הבא" : "לסיכום";
+  nb.hidden = false; nb.focus();
+}
+
+$("#nextBtn").onclick = () => {
+  G.i++;
+  if(G.i < G.queue.length) renderQ(); else showSummary();
+};
+
+document.addEventListener("keydown", e => {
+  if($("#quiz").hidden) return;
+  if(!G.answered && ["1","2","3","4"].includes(e.key)){
+    const b = document.querySelectorAll("#options .opt")[+e.key-1];
+    if(b) b.click();
+  }
+});
+
+function showSummary(){
+  $("#barFill").style.width = "100%";
+  const pct = Math.round(G.firstTry / G.total * 100);
+  $("#sEmoji").textContent = pct===100 ? "🏆" : pct>=80 ? "🌟" : pct>=60 ? "👍" : "💪";
+  $("#sScore").textContent = pct + "%";
+  $("#sText").textContent = `ענית נכון בפעם הראשונה על ${G.firstTry} מתוך ${G.total} שאלות` +
+    (pct===100 ? ". מושלם!" : pct>=80 ? ". עבודה מצוינת!" : ". כדאי לתרגל עוד קצת.");
+  const box = $("#sMistakes");
+  if(G.mistakes.length){
+    box.innerHTML = `<h3 class="group-title">כדאי לחזור על אלה:</h3><div class="list">` +
+      G.mistakes.map(it => it.kind==="word"
+        ? `<div class="row"><span class="en" lang="en" dir="ltr">${esc(it.en)}</span><span class="he">${esc(it.he)}</span></div>`
+        : `<div class="row" style="flex-direction:column;align-items:stretch"><span class="en" lang="en" dir="ltr">${esc(it.s.replace("___", it.a))}</span><span class="he" style="color:var(--ink-soft)">${esc(it.he)}</span></div>`
+      ).join("") + `</div>`;
+    $("#retryMistakes").hidden = false;
+  } else { box.innerHTML = ""; $("#retryMistakes").hidden = true; }
+  const mode = G.mode, mistakes = [...G.mistakes];
+  $("#retryMistakes").onclick = () => startQuiz(mode, shuffle(mistakes));
+  $("#newRound").onclick = () => mode==="words" ? startWords() : startSentences();
+  show("summary");
+}
+
+/* ---------- MATCHING ---------- */
+let M = null;
+function startMatch(){
+  const pairs = shuffle(QA).slice(0,5);
+  M = { pairs, sel:null, matched:0, mistakes:0, busy:false };
+  const mq = $("#mQ"), ma = $("#mA");
+  mq.innerHTML = ""; ma.innerHTML = "";
+  pairs.forEach((p,i) => mq.appendChild(mItem(p.q, "q", i)));
+  shuffle(pairs.map((p,i)=>i)).forEach(i => ma.appendChild(mItem(pairs[i].a, "a", i)));
+  $("#mFeedback").textContent = ""; $("#mFeedback").className = "feedback";
+  $("#mNext").hidden = true;
+  show("match");
+}
+function mItem(text, side, i){
+  const b = document.createElement("button");
+  b.className = "mitem"; b.lang = "en"; b.dir = "ltr";
+  b.textContent = text; b._side = side; b._i = i;
+  b.onclick = () => mClick(b);
+  return b;
+}
+function mClick(b){
+  if(M.busy || b.classList.contains("done")) return;
+  if(b._side==="q") speak(b.textContent.replace(/\n.*/s,""));
+  if(!M.sel || M.sel._side===b._side){
+    if(M.sel) M.sel.classList.remove("sel");
+    if(M.sel===b){ M.sel = null; return; }
+    M.sel = b; b.classList.add("sel"); return;
+  }
+  const a = M.sel; M.sel = null; a.classList.remove("sel");
+  const fb = $("#mFeedback");
+  if(a._i === b._i){
+    M.matched++; addStar();
+    const p = M.pairs[a._i];
+    [a,b].forEach(x => {
+      x.classList.add("done"); x.disabled = true;
+      const badge = document.createElement("span"); badge.className = "badge"; badge.textContent = M.matched;
+      x.appendChild(badge);
+    });
+    const q = a._side==="q" ? a : b;
+    const tr = document.createElement("span"); tr.className = "tr"; tr.textContent = p.he;
+    q.appendChild(tr);
+    fb.textContent = "⭐ " + pick(PRAISE); fb.className = "feedback good";
+    if(M.matched === M.pairs.length){
+      fb.textContent = M.mistakes===0 ? "🏆 כל ההתאמות נכונות בלי אף טעות!" : `🌟 סיימת! (${M.mistakes} טעויות בדרך)`;
+      $("#mNext").hidden = false; $("#mNext").focus();
+    }
+  } else {
+    M.mistakes++; M.busy = true;
+    a.classList.add("wrong"); b.classList.add("wrong");
+    fb.textContent = "לא מתאים, נסה שוב"; fb.className = "feedback bad";
+    setTimeout(() => { a.classList.remove("wrong"); b.classList.remove("wrong"); M.busy = false; }, 550);
+  }
+}
+$("#mNext").onclick = startMatch;
+
+/* ---------- WORD LIST ---------- */
+function showList(){
+  const groups = [["w","מילים"],["m","חודשים"],["n","מספרים"]];
+  $("#listBody").innerHTML = groups.map(([c,title]) =>
+    `<h3 class="group-title">${title}</h3><div class="list">` +
+    WORDS.filter(w => w.cat===c).map((w,i) =>
+      `<div class="row"><button aria-label="השמעה" data-say="${esc(w.en)}">🔊</button><span class="en" lang="en" dir="ltr">${esc(w.en)}</span><span class="he">${esc(w.he)}</span></div>`
+    ).join("") + `</div>`
+  ).join("");
+  document.querySelectorAll("#listBody [data-say]").forEach(b => b.onclick = () => speak(b.dataset.say, true));
+  show("list");
+}
+</script>
+</body>
+</html>
